@@ -6,7 +6,7 @@
   "license": "CC-BY-4.0 AND MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/laurentwu/open-exercises-dataset.git"
+    "url": "git+https://github.com/Ivan-Moller/open-exercises-dataset.git"
   },
   "homepage": "https://laurentwu.github.io/open-exercises-dataset/",
   "scripts": {

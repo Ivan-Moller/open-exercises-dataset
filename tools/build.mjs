@@ -46,7 +46,7 @@ export function buildData(root) {
       taxonomy: "data/taxonomy.json",
       languages: Object.fromEntries(meta.languages.map((lang) => [lang, `data/${lang}.json`])),
       exercise: "data/exercises/{id}.json",
-      media: { gif: "media/{id}.gif", webp: "media/{id}.webp" },
+      media: Object.fromEntries([...new Set([...mediaPaths.values()].flatMap(Object.keys))].map((format) => [format, `media/{id}.${format}`])),
     },
   };
   return { index, all, byLanguage, taxonomy: { ...taxonomy, labels: data.labels }, media: data.media };
@@ -65,6 +65,9 @@ export function build(root, out) {
   for (const [lang, list] of Object.entries(result.byLanguage)) write(`data/${lang}.json`, { version: result.index.version, language: lang, exercises: list });
   for (const e of result.all) write(`data/exercises/${e.id}.json`, e);
   if (result.media.length > 0) cpSync(join(root, "media"), join(out, "media"), { recursive: true });
+  if (existsSync(join(root, "thumbnails"))) {
+    cpSync(join(root, "thumbnails"), join(out, "thumbnails"), { recursive: true });
+  }
   for (const f of ["LICENSE", "LICENSE-CODE"]) if (existsSync(join(root, f))) cpSync(join(root, f), join(out, f));
   const site = join(root, "site");
   if (existsSync(site)) cpSync(site, out, { recursive: true });

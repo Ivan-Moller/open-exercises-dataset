@@ -1,9 +1,11 @@
 {
   "title": "Open Exercises Dataset",
   "author": "Laurent Wu",
-  "repository": "https://github.com/laurentwu/open-exercises-dataset",
+  "repository": "https://github.com/Ivan-Moller/open-exercises-dataset",
   "license": "CC-BY-4.0",
-  "attribution": "Open Exercises Dataset (https://github.com/laurentwu/open-exercises-dataset) by Laurent Wu, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)",
+  "attribution": "Based on Open Exercises Dataset by Laurent Wu, https://github.com/laurentwu/open-exercises-dataset, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Modified by Ivan Moller: Chinese translations removed, GIF files removed, WebP animations resized and compressed, and static thumbnails generated. Fork repository: https://github.com/Ivan-Moller/open-exercises-dataset",
   "sourceLanguage": "en",
-  "languages": ["en", "zh-Hans"]
+  "languages": [
+    "en"
+  ]
 }

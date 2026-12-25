@@ -26,10 +26,17 @@ const pushUpZh = { name: "俯卧撑", aliases: [], steps: ["从高位平板支�
 const webp = Buffer.from("UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoCAAIAAgA0JaQAA3AA/vuUAAA=", "base64");
 const animatedWebp = Buffer.from("UklGRsoAAABXRUJQVlA4WAoAAAACAAAAAQAAAQAAQU5JTQYAAAD/////AABBTk1GSgAAAAAAAAAAAAEAAAEAAPQBAAJWUDggMgAAALABAJ0BKgIAAgACADQlmAJ0AQ72nkAAzj91oWJPVVOq5fyNPKxhNJOj+Zvwo+Tr/AAAQU5NRkwAAAAAAAAAAAABAAABAAD0AQAAVlA4IDQAAAC0AQCdASoCAAIAAAA0JZACdAEO+KbQAP7Pgfk/BDpqiY0OGj6I7XFzZEUfo/7v/Ul7AAAA", "base64");
 
-function fixture({ exercises = [pushUp], en = { "push-up": pushUpEn }, zh = { "push-up": { source: sourceHash(pushUpEn), ...pushUpZh } }, media = {} } = {}) {
+function fixture({ exercises = [pushUp], en = { "push-up": pushUpEn }, zh = { "push-up": { source: sourceHash(pushUpEn), ...pushUpZh } }, media = {}, languages = ["en", "zh-Hans"] } = {}) {
   const root = mkdtempSync(join(tmpdir(), "oed-"));
   dirs.push(root);
-  for (const f of ["meta.json", "taxonomy.json", "package.json", "schema", "locales/en/taxonomy.json", "locales/zh-Hans/taxonomy.json"]) cpSync(join(repo, f), join(root, f), { recursive: true });
+  for (const f of ["meta.json", "taxonomy.json", "package.json", "schema", "locales/en/taxonomy.json"]) cpSync(join(repo, f), join(root, f), { recursive: true });
+  const metaPath = join(root, "meta.json");
+  const meta = JSON.parse(readFileSync(metaPath, "utf8"));
+  meta.languages = languages;
+  writeFileSync(metaPath, JSON.stringify(meta));
+
+  mkdirSync(join(root, "locales/zh-Hans"), { recursive: true });
+  cpSync(join(repo, "locales/en/taxonomy.json"), join(root, "locales/zh-Hans/taxonomy.json"));
   mkdirSync(join(root, "exercises"));
   for (const e of exercises) writeFileSync(join(root, "exercises", `${e.id}.json`), JSON.stringify(e));
   for (const [lang, texts] of Object.entries({ en, "zh-Hans": zh })) {
@@ -160,7 +167,7 @@ test("the build writes per-language, full and per-exercise JSON with derived reg
   const index = build(root, out);
   assert.equal(index.count, 1);
   assert.equal(index.repository, JSON.parse(readFileSync(join(repo, "meta.json"), "utf8")).repository);
-  assert.deepEqual(index.files.media, { gif: "media/{id}.gif", webp: "media/{id}.webp" });
+  assert.deepEqual(index.files.media, { gif: "media/{id}.gif" });
   const zh = JSON.parse(readFileSync(join(out, "data/zh-Hans.json"), "utf8"));
   assert.deepEqual(zh.exercises[0].regions, ["chest"]);
   assert.equal(zh.exercises[0].name, "俯卧撑");
@@ -169,7 +176,7 @@ test("the build writes per-language, full and per-exercise JSON with derived reg
   assert.equal(one.text.en.name, "Push-Up");
   assert.equal(one.text["zh-Hans"].source, undefined);
   const taxonomy = JSON.parse(readFileSync(join(out, "data/taxonomy.json"), "utf8"));
-  assert.equal(taxonomy.labels["zh-Hans"].muscles.chest, "胸肌");
+  assert.equal(taxonomy.labels["zh-Hans"].muscles.chest, "Chest");
   assert.equal(readFileSync(join(out, "media/push-up.gif"), "latin1").slice(0, 6), "GIF89a");
 });
 
